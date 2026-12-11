@@ -255,7 +255,48 @@
     .in .frame::after,.in .tourframe::after,.in .bframe::after{animation:none}
     .hero h1 em{color:var(--gold);-webkit-text-fill-color:var(--gold)}
     .bframe img{transform:none!important}
+    .flow::before{display:none}
   }
+
+  /* cycle : de l'échéance à la facture */
+  .cycle{padding:92px 0 0}
+  .flow{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:50px;position:relative}
+  .flow::before{content:"";position:absolute;top:28px;left:9%;right:9%;height:2px;z-index:0;
+    background:linear-gradient(90deg,var(--goldsoft),var(--gold2),var(--goldsoft));opacity:.5}
+  .fstep{position:relative;z-index:1;text-align:center;padding:0 8px}
+  .fstep .fn{width:56px;height:56px;border-radius:16px;margin:0 auto;display:grid;place-items:center;
+    background:var(--card);border:1px solid var(--line2);color:var(--gold);
+    box-shadow:0 1px 0 rgba(255,255,255,.7) inset,0 12px 28px rgba(70,52,22,.1)}
+  [data-theme="nuit"] .fstep .fn{box-shadow:0 1px 0 rgba(255,255,255,.05) inset,0 12px 28px rgba(0,0,0,.4)}
+  .fstep .fn svg{width:26px;height:26px}
+  .fstep b{display:block;font-size:15.5px;margin:16px 0 0;color:var(--ink);font-weight:600;letter-spacing:-.2px}
+  .fstep span{display:block;font-size:13px;color:var(--mut);margin-top:6px;line-height:1.5;max-width:22ch;margin-left:auto;margin-right:auto}
+  .fstep:nth-child(2){transition-delay:.06s}.fstep:nth-child(3){transition-delay:.12s}
+  .fstep:nth-child(4){transition-delay:.18s}.fstep:nth-child(5){transition-delay:.24s}
+  @media(max-width:760px){.flow{grid-template-columns:1fr;gap:26px;max-width:340px;margin-left:auto;margin-right:auto}.flow::before{display:none}}
+
+  /* comparatif : vs GMAO généraliste */
+  .compare{padding:104px 0 0}
+  .cmp{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:48px auto 0;max-width:980px}
+  .cmpcard{border-radius:20px;padding:30px 28px;border:1px solid var(--line);position:relative;overflow:hidden}
+  .cmpcard.generic{background:var(--card2)}
+  .cmpcard.ours{background:linear-gradient(162deg,var(--card),var(--card2));border-color:rgba(156,123,42,.5);
+    box-shadow:0 1px 0 rgba(255,255,255,.7) inset,0 24px 56px rgba(156,123,42,.16)}
+  [data-theme="nuit"] .cmpcard.ours{box-shadow:0 1px 0 rgba(255,255,255,.05) inset,0 24px 56px rgba(0,0,0,.5)}
+  .cmpcard .ch{display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .cmpcard h3{font-family:var(--serif);font-weight:600;font-size:22px;margin:0;color:var(--ink)}
+  .cmpcard.generic h3{color:var(--mut)}
+  .cmpcard .seal{font-size:10.5px;letter-spacing:1.6px;text-transform:uppercase;font-weight:700;padding:5px 12px;border-radius:999px;white-space:nowrap}
+  .cmpcard.ours .seal{background:linear-gradient(145deg,var(--gold2),var(--goldsoft));color:#190f04;box-shadow:0 8px 20px rgba(156,123,42,.3)}
+  .cmpcard .tl{font-size:13px;color:var(--faint);margin:6px 0 0}
+  .cmpcard ul{list-style:none;margin:22px 0 0;padding:20px 0 0;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:13px}
+  .cmpcard li{display:flex;gap:11px;align-items:flex-start;font-size:14.5px;line-height:1.46}
+  .cmpcard.generic li{color:var(--mut)}
+  .cmpcard.ours li{color:var(--ink)}
+  .cmpcard .mk{width:20px;height:20px;flex:0 0 20px;margin-top:1px}
+  .cmpcard.generic .mk{color:var(--faint)}
+  .cmpcard.ours .mk{color:var(--gold)}
+  @media(max-width:760px){.cmp{grid-template-columns:1fr;max-width:460px}}
 </style>
 </head>
 <body>
@@ -342,6 +383,18 @@
   </div>
 </section>
 
+<!-- cycle complet -->
+<section class="wrap cycle">
+  <div class="lead rv"><div class="kick">Le cycle complet</div><h2>De l'échéance réglementaire à la facture.</h2><p>Chaque étape nourrit la suivante. Pas de ressaisie, pas d'information perdue, pas d'outil à raccorder.</p></div>
+  <div class="flow">
+    <div class="fstep rv"><div class="fn"><svg viewBox="0 0 24 24" fill="none"><rect x="3.5" y="5" width="17" height="15" rx="2.5" stroke="currentColor" stroke-width="1.8"/><path d="M3.5 9.5h17M8 3v4M16 3v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="14.5" r="1.6" fill="currentColor"/></svg></div><b>Échéance réglementaire</b><span>L'obligation remonte toute seule, au bon moment, sur le bon équipement.</span></div>
+    <div class="fstep rv"><div class="fn"><svg viewBox="0 0 24 24" fill="none"><path d="M3 20l7-7m0 0a4 4 0 115.5-5.5l-2.3 2.3 1.8 1.8 2.3-2.3A4 4 0 0111 13z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg></div><b>Intervention terrain</b><span>Le technicien coche et signe sur place, même sans réseau.</span></div>
+    <div class="fstep rv"><div class="fn"><svg viewBox="0 0 24 24" fill="none"><path d="M5 4.5h11a2 2 0 012 2V21l-6.5-3L5 21V6.5a2 2 0 012-2z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M9 9h6M9 12.5h4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></div><b>Registre &amp; preuve</b><span>Chaque passage inscrit au registre de sécurité, horodaté, inaltéré.</span></div>
+    <div class="fstep rv"><div class="fn"><svg viewBox="0 0 24 24" fill="none"><path d="M7 3h7l4 4v14H7zM14 3v4h4" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M10 13h5M10 16.5h5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></div><b>Devis &amp; SAV</b><span>Créés directement depuis l'intervention — rien à retaper.</span></div>
+    <div class="fstep rv"><div class="fn"><svg viewBox="0 0 24 24" fill="none"><rect x="4" y="3.5" width="16" height="17" rx="2" stroke="currentColor" stroke-width="1.7"/><path d="M8 8h5a2 2 0 010 4H8m0 0h7M8 8v8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></div><b>Facture</b><span>Éditée dans la foulée, mentions légales et TVA à jour.</span></div>
+  </div>
+</section>
+
 <div class="rule rv"></div>
 
 <!-- 3D band : vue 3D -->
@@ -363,6 +416,34 @@
   <div class="inner"><div class="bframe"><div class="bshade"></div>
     <div class="bcap"><div class="k">En temps réel</div><h3>Qui démarre, qui termine, qui facture.</h3><p>Les interventions avancent sous vos yeux, du départ au terrain à la facture.</p></div>
     <img src="assets/suivi3d.png" alt="Suivi en temps réel" decoding="async" loading="lazy"></div></div>
+</section>
+
+<!-- comparatif vs GMAO généraliste -->
+<section class="wrap compare">
+  <div class="lead rv"><div class="kick">Le bon outil</div><h2>Pourquoi pas une GMAO généraliste ?</h2><p>Les GMAO classiques gèrent des interventions. La sécurité incendie, elle, répond à des obligations — avec des périodicités, un registre et des référentiels qui lui sont propres.</p></div>
+  <div class="cmp rv">
+    <div class="cmpcard generic">
+      <div class="ch"><h3>Une GMAO généraliste</h3></div>
+      <p class="tl">Pensée pour le CVC, l'industrie, le bâtiment.</p>
+      <ul>
+        <li><svg class="mk" viewBox="0 0 24 24" fill="none"><path d="M7 7l10 10M17 7L7 17" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>Des périodicités à paramétrer une par une, à la main</li>
+        <li><svg class="mk" viewBox="0 0 24 24" fill="none"><path d="M7 7l10 10M17 7L7 17" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>Un cahier d'interventions, pas un registre de sécurité</li>
+        <li><svg class="mk" viewBox="0 0 24 24" fill="none"><path d="M7 7l10 10M17 7L7 17" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>Aucune notion de référentiel APSAD / NF</li>
+        <li><svg class="mk" viewBox="0 0 24 24" fill="none"><path d="M7 7l10 10M17 7L7 17" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>À vous de reconstituer la preuve le jour de la commission</li>
+      </ul>
+    </div>
+    <div class="cmpcard ours">
+      <div class="ch"><h3>Capitaine Incendie</h3><span class="seal">Spécialisé SSI</span></div>
+      <p class="tl">Pensé pour la maintenance incendie, et rien d'autre.</p>
+      <ul>
+        <li><svg class="mk" viewBox="0 0 24 24" fill="none"><path d="M5 12l4 4L19 7" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Les vérifications périodiques calculées par type d'équipement SSI</li>
+        <li><svg class="mk" viewBox="0 0 24 24" fill="none"><path d="M5 12l4 4L19 7" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Un registre de sécurité tenu comme le papier, exportable en PDF</li>
+        <li><svg class="mk" viewBox="0 0 24 24" fill="none"><path d="M5 12l4 4L19 7" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Un référentiel réglementaire validé par votre directeur technique</li>
+        <li><svg class="mk" viewBox="0 0 24 24" fill="none"><path d="M5 12l4 4L19 7" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Le dossier prêt pour la commission de sécurité, à tout moment</li>
+      </ul>
+    </div>
+  </div>
+  <p class="disc" style="margin-top:26px">Capitaine Incendie outille votre conformité, il ne la garantit pas et n'est pas un organisme agréé.</p>
 </section>
 
 <!-- bento -->
