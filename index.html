@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Capitaine Incendie</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect x='2' y='2' width='36' height='36' rx='11' fill='%23c9a449'/%3E%3Crect x='5.6' y='5.6' width='28.8' height='28.8' rx='8.5' fill='%2317120a'/%3E%3Cpath d='M20 11c-2.9 3.6-4.3 5.8-4.3 8.4A4.3 4.3 0 0020 23.8 4.3 4.3 0 0024.3 19.4C24.3 16.8 22.9 14.6 20 11z' fill='%23e6c877'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,ital,wght@9..144,0,400;9..144,0,500;9..144,0,600;9..144,1,500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    /* ivoire ultra-premium (thème par défaut) */
+    --bg:#f4edde; --bg2:#ece2cd; --card:#fbf7ee; --card2:#f7f0e1;
+    --chrome:#14171e;                 /* cadres produit : toujours sombres */
+    --ink:#231d13; --mut:#6a5d47; --faint:#9a8c72;
+    --gold:#9c7b2a; --gold2:#dcb964; --goldsoft:#b89333; --ember:#d47a2b; --green:#3f8f5f;
+    --line:rgba(60,44,18,.12); --line2:rgba(60,44,18,.22);
+    --maxw:1180px; --serif:'Fraunces',Georgia,serif; --sans:'Inter',system-ui,sans-serif;
+    --eo:cubic-bezier(.16,1,.3,1);
+  }
+  /* thème nuit (option) */
+  [data-theme="nuit"]{
+    --bg:#090a0d; --bg2:#0f1218; --card:#14171e; --card2:#171b22;
+    --ink:#f3efe6; --mut:#9aa1ad; --faint:#6b7280;
+    --gold:#c9a449; --gold2:#e4c876; --goldsoft:#caa24a;
+    --line:rgba(255,255,255,.09); --line2:rgba(255,255,255,.16);
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased;overflow-x:hidden;line-height:1.5;transition:background-color .45s ease,color .45s ease}
+  nav,.bx,.step,.form,.tab,.form input,.form textarea,.out,.btn-ghost,.themebtn,.faq details,.faq summary{transition:background-color .45s ease,border-color .45s ease,color .45s ease}
+
+  /* barre de progression dorée */
+  .prog{position:fixed;top:0;left:0;height:2px;width:0;z-index:60;background:linear-gradient(90deg,var(--goldsoft),var(--gold2));box-shadow:0 0 10px rgba(201,164,73,.5)}
+
+  /* lueur dorée dérivante */
+  .aurora{position:fixed;inset:-20% -10% auto;height:120vh;z-index:0;pointer-events:none;opacity:.85;
+    background:
+      radial-gradient(46% 40% at 50% 4%, rgba(201,164,73,.24), transparent 62%),
+      radial-gradient(40% 36% at 84% 42%, rgba(212,150,60,.14), transparent 60%),
+      radial-gradient(44% 42% at 13% 66%, rgba(150,120,60,.10), transparent 62%);
+    animation:drift 24s ease-in-out infinite alternate}
+  @keyframes drift{from{transform:translate3d(-2%,0,0) scale(1)}to{transform:translate3d(3%,2%,0) scale(1.08)}}
+  /* grain de papier */
+  .grain{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.5;mix-blend-mode:multiply;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.45'/%3E%3C/svg%3E");
+    background-size:140px}
+  [data-theme="nuit"] .grain{mix-blend-mode:screen;opacity:.05}
+  .wrap{max-width:var(--maxw);margin:0 auto;padding:0 28px;position:relative;z-index:1}
+  a{color:inherit;text-decoration:none}
+
+  /* nav */
+  nav{position:sticky;top:0;z-index:50;backdrop-filter:blur(16px);background:rgba(244,237,222,.78);border-bottom:1px solid var(--line)}
+  [data-theme="nuit"] nav{background:rgba(9,10,13,.72)}
+  .nav{display:flex;align-items:center;justify-content:space-between;height:66px}
+  .brand{display:flex;align-items:center;gap:11px;font-family:var(--serif);font-weight:600;font-size:20px;color:var(--ink)}
+  .logo{width:34px;height:34px;flex:0 0 auto;filter:drop-shadow(0 5px 12px rgba(156,123,42,.28))}
+  .logo svg{width:100%;height:100%;display:block}
+  .foot .logo{width:26px;height:26px}
+  .navlinks{display:flex;align-items:center;gap:22px;font-size:14.5px;color:var(--mut)}
+  .navlinks a:not(.btn):hover{color:var(--ink)}
+  .themebtn{width:38px;height:38px;border-radius:999px;border:1px solid var(--line2);background:rgba(255,255,255,.4);display:grid;place-items:center;cursor:pointer;color:var(--ink)}
+  .themebtn:hover{border-color:var(--gold);color:var(--gold)}
+  .themebtn svg{width:17px;height:17px}
+  .themebtn .sun{display:none}
+  [data-theme="nuit"] .themebtn{background:rgba(255,255,255,.05)}
+  [data-theme="nuit"] .themebtn .moon{display:none}
+  [data-theme="nuit"] .themebtn .sun{display:block}
+  .btn{display:inline-flex;align-items:center;gap:8px;font-weight:600;font-size:14.5px;padding:11px 20px;border-radius:999px;border:1px solid transparent;cursor:pointer;transition:transform .25s var(--eo),box-shadow .25s var(--eo);white-space:nowrap;position:relative;overflow:hidden}
+  .btn-primary{background:linear-gradient(160deg,#241d13,#15100a);color:var(--gold2);border:1px solid rgba(180,146,60,.5);box-shadow:0 12px 30px rgba(36,27,15,.22),inset 0 1px 0 rgba(255,255,255,.07)}
+  .btn-primary:hover{box-shadow:0 16px 40px rgba(36,27,15,.3),inset 0 1px 0 rgba(255,255,255,.1)}
+  .btn-primary::after{content:"";position:absolute;top:0;left:-70%;width:45%;height:100%;transform:skewX(-18deg);
+    background:linear-gradient(100deg,transparent,rgba(220,185,100,.45),transparent);transition:left .6s var(--eo)}
+  .btn-primary:hover::after{left:130%}
+  .btn-ghost{border-color:var(--line2);color:var(--ink);background:rgba(255,255,255,.4)}
+  [data-theme="nuit"] .btn-ghost{background:rgba(255,255,255,.04)}
+  .btn-ghost:hover{border-color:var(--gold);color:var(--gold)}
+  .textlink{color:var(--mut);font-weight:500;font-size:15px}
+  .textlink:hover{color:var(--gold)}
+  @media(max-width:760px){.navlinks a:not(.btn){display:none}}
+
+  /* hero */
+  .kick{font-size:12px;letter-spacing:3.5px;text-transform:uppercase;color:var(--gold);font-weight:600}
+  .hero{padding:76px 0 26px;text-align:center}
+  .hero h1{font-family:var(--serif);font-weight:500;font-size:clamp(42px,6.6vw,80px);line-height:1.02;letter-spacing:-.6px;margin:20px auto 0;max-width:16ch;color:var(--ink)}
+  .hero h1 em{font-style:italic;background:linear-gradient(100deg,#8a6a1f 0%,#d8b45a 45%,#8a6a1f 90%);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 7s linear infinite}
+  [data-theme="nuit"] .hero h1 em{background:linear-gradient(100deg,#b58f33 0%,#f0d58a 45%,#b58f33 90%);background-size:220% 100%;-webkit-background-clip:text;background-clip:text}
+  @keyframes shine{to{background-position:-220% 0}}
+  .hero .sub{font-size:clamp(16px,1.9vw,20px);color:var(--mut);max-width:54ch;margin:22px auto 0;line-height:1.55}
+  .hero .cta{display:flex;gap:18px;align-items:center;justify-content:center;margin-top:30px;flex-wrap:wrap}
+  .hero .btn{padding:15px 30px;font-size:16px}
+
+  /* scène produit */
+  .stage{perspective:2000px;margin:44px auto 0;max-width:1060px;position:relative}
+  .spot{position:absolute;inset:-8% -4% -22%;z-index:0;pointer-events:none;
+    background:radial-gradient(52% 60% at 50% 34%,rgba(201,164,73,.42),rgba(212,150,60,.16) 44%,transparent 72%);filter:blur(18px);
+    animation:breathe 7s ease-in-out infinite alternate}
+  @keyframes breathe{from{opacity:.8;transform:scale(1)}to{opacity:1;transform:scale(1.06)}}
+  .frame{position:relative;z-index:1;border-radius:16px;overflow:hidden;background:var(--chrome);border:1px solid rgba(0,0,0,.2);
+    box-shadow:0 50px 120px rgba(60,44,18,.3),0 18px 44px rgba(60,44,18,.18),0 0 0 1px rgba(255,255,255,.04) inset;
+    transform-style:preserve-3d;will-change:transform}
+  .frame .glow{position:absolute;inset:0;z-index:2;pointer-events:none;opacity:0;transition:opacity .3s;mix-blend-mode:soft-light;
+    background:radial-gradient(200px 200px at var(--mx,50%) var(--my,30%),rgba(255,255,255,.16),transparent 70%)}
+  .frame:hover .glow{opacity:1}
+  .bar{height:40px;display:flex;align-items:center;gap:8px;padding:0 16px;background:linear-gradient(var(--chrome),#141820);border-bottom:1px solid rgba(255,255,255,.07)}
+  .dot{width:11px;height:11px;border-radius:50%}
+  .bar .u{flex:1;margin:0 14px;height:22px;border-radius:7px;background:rgba(255,255,255,.05);display:flex;align-items:center;padding:0 12px;font-size:11.5px;color:#8a93a0}
+  .frame img{width:100%;display:block}
+  .frame::after,.tourframe::after,.bframe::after{content:"";position:absolute;top:0;bottom:0;left:-32%;width:26%;z-index:4;pointer-events:none;opacity:0;
+    transform:skewX(-14deg);background:linear-gradient(100deg,transparent,rgba(255,255,255,.26),transparent)}
+  .in .frame::after,.in .tourframe::after,.in .bframe::after{animation:sweep 1.15s var(--eo) .3s 1}
+  @keyframes sweep{0%{opacity:0;left:-32%}18%{opacity:1}100%{opacity:0;left:122%}}
+
+  .chip-float{position:absolute;z-index:3;backdrop-filter:blur(10px);background:rgba(20,18,14,.74);border:1px solid rgba(220,185,100,.3);border-radius:14px;padding:12px 16px;box-shadow:0 18px 44px rgba(40,30,12,.4);will-change:transform;animation:chipglow 4.6s ease-in-out infinite}
+  @keyframes chipglow{0%,100%{box-shadow:0 18px 44px rgba(40,30,12,.4)}50%{box-shadow:0 22px 54px rgba(40,30,12,.46),0 0 0 1px rgba(201,164,73,.28)}}
+  .chip-float .lab{font-size:10.5px;letter-spacing:2px;text-transform:uppercase;color:#c9bda3;font-weight:600}
+  .chip-float .big{font-family:var(--serif);font-size:30px;font-weight:600;line-height:1;margin-top:5px}
+  .cf1{left:-34px;top:120px}
+  .cf2{right:-30px;bottom:76px}
+  .cf2 .row{display:flex;align-items:center;gap:9px;font-size:13.5px;font-weight:600;margin-top:2px;color:#f1ead9}
+  .cf2 .pulse{width:9px;height:9px;border-radius:50%;background:var(--green);box-shadow:0 0 0 0 rgba(76,175,110,.55);animation:pulse 1.8s infinite}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(76,175,110,.5)}70%{box-shadow:0 0 0 9px rgba(76,175,110,0)}100%{box-shadow:0 0 0 0 rgba(76,175,110,0)}}
+  .chips{display:contents}
+  @media(max-width:760px){
+    .chips{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:18px}
+    .chip-float{position:static!important;transform:none!important}
+  }
+
+  /* filet or animé */
+  .rule{height:1px;max-width:var(--maxw);margin:16px auto;background:linear-gradient(90deg,transparent,var(--line2) 20%,var(--gold),var(--line2) 80%,transparent);transform:scaleX(0);transform-origin:center;transition:transform 1.1s var(--eo);opacity:.75}
+  .rule.in{transform:scaleX(1)}
+
+  /* bandeau honnête */
+  .trust{margin-top:46px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);overflow:hidden;padding:16px 0;background:linear-gradient(90deg,transparent,rgba(201,164,73,.05),transparent)}
+  .trust .marq{display:flex;gap:46px;width:max-content;animation:marq 28s linear infinite;color:var(--faint);font-size:14px;font-weight:500;letter-spacing:.3px;align-items:center}
+  .trust .marq span{display:inline-flex;align-items:center;gap:10px;white-space:nowrap}
+  .trust .marq i{width:4px;height:4px;border-radius:50%;background:var(--gold);opacity:.8;font-style:normal}
+  @keyframes marq{to{transform:translateX(-50%)}}
+
+  section{position:relative;z-index:1}
+  .lead{max-width:680px;margin:0 auto;text-align:center}
+  .lead h2{font-family:var(--serif);font-weight:500;font-size:clamp(30px,4.2vw,50px);line-height:1.08;letter-spacing:-.4px;margin:14px 0 0;color:var(--ink)}
+  .lead p{color:var(--mut);font-size:17px;margin:16px 0 0;line-height:1.6}
+
+  /* tour produit */
+  .tour{padding:104px 0 20px}
+  .tabs{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:40px auto 0;max-width:820px}
+  .tab{position:relative;border:1px solid var(--line2);background:rgba(255,255,255,.45);color:var(--mut);border-radius:999px;padding:10px 20px;font-size:14.5px;font-weight:600;cursor:pointer;overflow:hidden}
+  [data-theme="nuit"] .tab{background:rgba(255,255,255,.03)}
+  .tab:hover{color:var(--ink);border-color:var(--gold)}
+  .tab.on{color:#190f04;background:linear-gradient(145deg,var(--gold2),var(--goldsoft));border-color:transparent;box-shadow:0 8px 22px rgba(156,123,42,.28)}
+  .tab .fill{position:absolute;left:0;bottom:0;height:2px;width:0;background:rgba(25,15,4,.5)}
+  .tab.on .fill{width:100%}
+  .tourbox{display:grid;grid-template-columns:1.55fr 1fr;gap:44px;align-items:center;margin-top:40px}
+  .tourstage{perspective:1600px}
+  .tourframe{position:relative;border-radius:16px;overflow:hidden;background:var(--chrome);border:1px solid rgba(0,0,0,.2);box-shadow:0 40px 100px rgba(60,44,18,.26);aspect-ratio:1358/746}
+  .tourframe .bar{position:absolute;top:0;left:0;right:0;z-index:2}
+  .slides{position:absolute;inset:40px 0 0;background:var(--chrome)}
+  .slides img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top center;opacity:0;transition:opacity .55s ease;will-change:opacity}
+  .slides img.on{opacity:1}
+  .tourcopy .k{font-size:12px;letter-spacing:3px;text-transform:uppercase;color:var(--gold);font-weight:600}
+  .tourcopy h3{font-family:var(--serif);font-weight:500;font-size:clamp(25px,3vw,36px);line-height:1.12;margin:12px 0 0;letter-spacing:-.3px;color:var(--ink)}
+  .tourcopy p{color:var(--mut);font-size:16px;margin:14px 0 0;line-height:1.6}
+  .flist{list-style:none;margin:20px 0 0;padding:0;display:flex;flex-direction:column;gap:10px}
+  .flist li{display:flex;gap:11px;align-items:flex-start;font-size:15px;color:var(--ink)}
+  .flist svg{width:18px;height:18px;flex:0 0 18px;margin-top:1px;color:var(--gold)}
+  @media(max-width:880px){.tourbox{grid-template-columns:1fr;gap:28px}.tourcopy{text-align:center}.flist{align-items:center}}
+
+  /* bandes 3D */
+  .bleed{position:relative;margin:34px 0}
+  .bleed .inner{max-width:1260px;margin:0 auto;padding:0 20px;position:relative}
+  .bleed .bframe{border-radius:18px;overflow:hidden;position:relative;border:1px solid rgba(0,0,0,.25);box-shadow:0 40px 100px rgba(60,44,18,.28)}
+  .bleed .bframe img{width:100%;display:block;image-rendering:auto;backface-visibility:hidden}
+  .bshade{position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(90deg,rgba(6,7,10,.84) 0%,rgba(6,7,10,.32) 44%,transparent 72%)}
+  .bcap{position:absolute;left:48px;bottom:42px;z-index:2;max-width:32ch}
+  .bcap .k{font-size:11.5px;letter-spacing:3px;text-transform:uppercase;color:var(--gold2);font-weight:600}
+  .bcap h3{font-family:var(--serif);font-weight:500;font-size:clamp(25px,3.4vw,42px);margin:8px 0 0;line-height:1.08;color:#fbf7ee;text-shadow:0 2px 26px rgba(0,0,0,.6)}
+  .bcap p{font-size:14.5px;color:#e8e2d4;margin:10px 0 0;text-shadow:0 1px 12px rgba(0,0,0,.7)}
+  @media(max-width:720px){.bcap{left:22px;bottom:22px}}
+
+  /* bento */
+  .band{padding:104px 0}
+  .bento{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:46px}
+  .bx{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:24px;position:relative;overflow:hidden;transition:transform .25s var(--eo),box-shadow .25s var(--eo),border-color .25s var(--eo);min-height:150px;
+    box-shadow:0 1px 0 rgba(255,255,255,.7) inset,0 10px 30px rgba(70,52,22,.06)}
+  [data-theme="nuit"] .bx{box-shadow:0 1px 0 rgba(255,255,255,.05) inset,0 10px 30px rgba(0,0,0,.4)}
+  .bx:hover{border-color:rgba(156,123,42,.42);transform:translateY(-4px);box-shadow:0 1px 0 rgba(255,255,255,.7) inset,0 26px 56px rgba(70,52,22,.16)}
+  [data-theme="nuit"] .bx:hover{box-shadow:0 1px 0 rgba(255,255,255,.05) inset,0 26px 56px rgba(0,0,0,.5)}
+  .bx.s2{grid-column:span 2}
+  .bx .ic{width:40px;height:40px;border-radius:11px;display:grid;place-items:center;margin-bottom:16px;background:linear-gradient(145deg,rgba(201,164,73,.2),rgba(201,164,73,.08));border:1px solid rgba(156,123,42,.3)}
+  .bx .ic svg{width:21px;height:21px;color:var(--gold)}
+  .bx b{font-weight:600;font-size:17px;display:block;letter-spacing:-.2px;color:var(--ink)}
+  .bx span{color:var(--mut);font-size:14px;display:block;margin-top:7px;line-height:1.55;max-width:42ch}
+  .bx .glyph{position:absolute;right:-18px;bottom:-22px;font-size:120px;line-height:1;opacity:.06;font-family:var(--serif);pointer-events:none;color:var(--gold)}
+  @media(max-width:880px){.bento{grid-template-columns:repeat(2,1fr)}.bx.s2{grid-column:span 2}}
+  @media(max-width:520px){.bento{grid-template-columns:1fr}.bx.s2{grid-column:span 1}}
+
+  /* FAQ (option : questions dépliantes) */
+  .faq{max-width:760px;margin:44px auto 0}
+  .faq details{border:1px solid var(--line);border-radius:14px;background:var(--card);margin-bottom:12px;overflow:hidden;box-shadow:0 1px 0 rgba(255,255,255,.65) inset,0 8px 24px rgba(70,52,22,.05)}
+  [data-theme="nuit"] .faq details{box-shadow:0 1px 0 rgba(255,255,255,.05) inset,0 8px 24px rgba(0,0,0,.35)}
+  .faq summary{list-style:none;cursor:pointer;padding:18px 22px;font-weight:600;font-size:16px;color:var(--ink);display:flex;justify-content:space-between;align-items:center;gap:16px}
+  .faq summary::-webkit-details-marker{display:none}
+  .faq summary .chev{flex:0 0 auto;width:18px;height:18px;color:var(--gold);transition:transform .3s var(--eo)}
+  .faq details[open] summary .chev{transform:rotate(180deg)}
+  .faq .ans{padding:0 22px 20px;color:var(--mut);font-size:15px;line-height:1.62}
+
+  /* CTA */
+  .cta-band{text-align:center;padding:112px 0 64px}
+  .cta-band h2{font-family:var(--serif);font-weight:500;font-size:clamp(34px,5vw,58px);line-height:1.06;letter-spacing:-.5px;max-width:17ch;margin:16px auto 0;color:var(--ink)}
+  .cta-band p{color:var(--mut);font-size:17px;max-width:46ch;margin:18px auto 0}
+  .form{max-width:520px;margin:38px auto 0;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:26px;box-shadow:0 1px 0 rgba(255,255,255,.7) inset,0 20px 50px rgba(70,52,22,.1)}
+  [data-theme="nuit"] .form{box-shadow:0 1px 0 rgba(255,255,255,.05) inset,0 20px 50px rgba(0,0,0,.4)}
+  .form .row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .form label{display:block;font-size:12.5px;color:var(--mut);margin:0 0 7px;font-weight:500}
+  .form input,.form textarea{width:100%;background:#fffdf8;border:1px solid var(--line2);border-radius:10px;color:var(--ink);font-family:inherit;font-size:14.5px;padding:11px 13px}
+  [data-theme="nuit"] .form input,[data-theme="nuit"] .form textarea{background:#0c0e13}
+  .form input::placeholder,.form textarea::placeholder{color:#b3a88f}
+  [data-theme="nuit"] .form input::placeholder,[data-theme="nuit"] .form textarea::placeholder{color:#6b7280}
+  .form input:focus,.form textarea:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(201,164,73,.18)}
+  .form .full{margin-top:14px}.form textarea{resize:vertical;min-height:86px}
+  .form .btn-primary{width:100%;justify-content:center;margin-top:18px;padding:14px;font-size:15.5px}
+  .note{font-size:12.5px;color:var(--faint);margin-top:14px;text-align:center}
+  .out{display:none;margin-top:16px;background:#fffdf8;border:1px solid var(--line2);border-radius:10px;padding:14px;font-size:13.5px;color:var(--mut);white-space:pre-wrap;word-break:break-word}
+  [data-theme="nuit"] .out{background:#0c0e13}
+  .out.show{display:block}.copybtn{margin-top:10px}
+  @media(max-width:520px){.form .row{grid-template-columns:1fr}}
+
+  footer{border-top:1px solid var(--line);margin-top:40px;padding:40px 0;color:var(--faint);font-size:13.5px}
+  .foot{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap}
+  .disc{max-width:760px;margin:22px auto 0;text-align:center;font-size:12.5px;color:var(--faint);line-height:1.6}
+
+  .forwho{font-size:13.5px;color:var(--faint);margin:18px auto 0;letter-spacing:.3px}
+  .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:40px}
+  .step{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:24px;transition:transform .25s var(--eo),box-shadow .25s var(--eo);box-shadow:0 1px 0 rgba(255,255,255,.7) inset,0 10px 30px rgba(70,52,22,.06)}
+  [data-theme="nuit"] .step{box-shadow:0 1px 0 rgba(255,255,255,.05) inset,0 10px 30px rgba(0,0,0,.4)}
+  .step:hover{transform:translateY(-3px);box-shadow:0 1px 0 rgba(255,255,255,.7) inset,0 22px 48px rgba(70,52,22,.14)}
+  .step .num{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:9px;font-family:var(--serif);font-weight:600;color:#190f04;background:linear-gradient(145deg,var(--gold2),var(--goldsoft));font-size:15px;box-shadow:0 6px 16px rgba(156,123,42,.3)}
+  .step b{display:block;font-weight:600;font-size:16px;margin:14px 0 0;letter-spacing:-.2px;color:var(--ink)}
+  .step span:not(.num){display:block;color:var(--mut);font-size:14px;margin-top:7px;line-height:1.55}
+  @media(max-width:760px){.steps{grid-template-columns:1fr}}
+
+  .rv{opacity:0;transform:translateY(28px);transition:opacity .75s var(--eo),transform .75s var(--eo)}
+  .rv.in{opacity:1;transform:none}
+  .bento .bx:nth-child(2){transition-delay:.05s}.bento .bx:nth-child(3){transition-delay:.1s}
+  .bento .bx:nth-child(4){transition-delay:.15s}.bento .bx:nth-child(5){transition-delay:.2s}
+  .steps .step:nth-child(2){transition-delay:.08s}.steps .step:nth-child(3){transition-delay:.16s}
+  @media(prefers-reduced-motion:reduce){
+    .rv{opacity:1;transform:none;transition:none}
+    .frame,.chip-float{transform:none!important}
+    .slides img{transition:none}
+    .rule{transform:none}
+    .aurora,.trust .marq,.hero h1 em,.spot,.chip-float,.cf2 .pulse{animation:none!important}
+    .in .frame::after,.in .tourframe::after,.in .bframe::after{animation:none}
+    .hero h1 em{color:var(--gold);-webkit-text-fill-color:var(--gold)}
+    .bframe img{transform:none!important}
+  }
+</style>
+</head>
+<body>
+<div class="prog" id="prog"></div>
+<div class="aurora"></div>
+<div class="grain"></div>
+
+<nav>
+  <div class="wrap nav">
+    <a class="brand" href="#top"><span class="logo"><svg viewBox="0 0 40 40" fill="none" aria-hidden="true"><defs><linearGradient id="cilg" x1="4" y1="4" x2="36" y2="36" gradientUnits="userSpaceOnUse"><stop stop-color="#ecce83"/><stop offset="1" stop-color="#a97f2f"/></linearGradient></defs><rect x="2" y="2" width="36" height="36" rx="11" fill="url(#cilg)"/><rect x="5.6" y="5.6" width="28.8" height="28.8" rx="8.5" fill="#17120a"/><path d="M20 8.1l1.15 2.33 2.57.37-1.86 1.81.44 2.56L20 14.35l-2.3 1.21.44-2.56-1.86-1.81 2.57-.37z" fill="#ecce83"/><path d="M20 16.4c-2.5 3.1-3.7 5-3.7 7.2A3.7 3.7 0 0020 31.2a3.7 3.7 0 003.7-3.6c0-2.2-1.2-4.1-3.7-7.2z" fill="#ecce83"/><path d="M20 21.2c-1.02 1.5-1.5 2.4-1.5 3.45A1.55 1.55 0 0020 26.3a1.55 1.55 0 001.5-1.65c0-1.05-.48-1.95-1.5-3.45z" fill="#17120a"/></svg></span>Capitaine Incendie</a>
+    <div class="navlinks">
+      <a href="#tour">Le produit</a>
+      <a href="tarifs.html">Tarifs</a>
+      <a href="#faq">Questions</a>
+      <button class="themebtn" id="themeBtn" type="button" aria-label="Basculer le thème clair / nuit" title="Thème clair / nuit">
+        <svg class="moon" viewBox="0 0 24 24" fill="none"><path d="M21 12.8A8.5 8.5 0 1111.2 3a6.5 6.5 0 009.8 9.8z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+        <svg class="sun" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="4.2" stroke="currentColor" stroke-width="1.8"/><path d="M12 2.5v2M12 19.5v2M4.3 4.3l1.4 1.4M18.3 18.3l1.4 1.4M2.5 12h2M19.5 12h2M4.3 19.7l1.4-1.4M18.3 5.7l1.4-1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      </button>
+      <a href="#demo" class="btn btn-primary">Demander une démo</a>
+    </div>
+  </div>
+</nav>
+
+<span id="top"></span>
+<header class="wrap hero">
+  <div class="kick rv">Logiciel de sécurité incendie</div>
+  <h1 class="rv">La maintenance incendie,<br><em>pilotée d'un seul endroit.</em></h1>
+  <p class="sub rv">La commission passe, la responsabilité est la vôtre. Échéances réglementaires, interventions, registre de sécurité, parc d'équipements : tout tenu au même endroit, avec des professionnels de la maintenance SSI.</p>
+  <div class="cta rv">
+    <a href="#demo" class="btn btn-primary">Demander une démo</a>
+    <a href="#tour" class="textlink">Voir le produit ↓</a>
+  </div>
+  <p class="forwho rv">Pour les entreprises de maintenance SSI, les installateurs et les gestionnaires de parc.</p>
+
+  <div class="stage rv">
+    <div class="spot"></div>
+    <div class="frame" id="heroFrame">
+      <div class="bar"><span class="dot" style="background:#ef5f57"></span><span class="dot" style="background:#f5bd4f"></span><span class="dot" style="background:#5fcd6a"></span><span class="u">capitaine-incendie.app / tableau de pilotage</span></div>
+      <img src="assets/cockpit.png" alt="Tableau de pilotage Capitaine Incendie" decoding="async">
+      <div class="glow"></div>
+    </div>
+    <div class="chips">
+      <div class="chip-float cf1"><div class="lab">Taux de conformité</div><div class="big" style="color:var(--gold2)">75 %</div></div>
+      <div class="chip-float cf2"><div class="lab">Interventions</div><div class="row"><span class="pulse"></span>En temps réel</div></div>
+    </div>
+  </div>
+</header>
+
+<div class="trust rv">
+  <div class="marq" id="marq">
+    <span><i></i>Conçu avec des pros de la maintenance SSI</span><span><i></i>Les périodicités réglementaires intégrées</span><span><i></i>Vos obligations remontent toutes seules</span><span><i></i>Un registre tenu comme le papier</span><span><i></i>Du terrain au bureau, sans ressaisie</span><span><i></i>Multi-sites, multi-clients</span><span><i></i>Prêt pour la commission de sécurité</span>
+    <span><i></i>Conçu avec des pros de la maintenance SSI</span><span><i></i>Les périodicités réglementaires intégrées</span><span><i></i>Vos obligations remontent toutes seules</span><span><i></i>Un registre tenu comme le papier</span><span><i></i>Du terrain au bureau, sans ressaisie</span><span><i></i>Multi-sites, multi-clients</span><span><i></i>Prêt pour la commission de sécurité</span>
+  </div>
+</div>
+
+<!-- interactive product tour -->
+<section id="tour" class="wrap tour">
+  <div class="lead rv">
+    <div class="kick">Le produit en vrai</div>
+    <h2>Une démo, pas une brochure.</h2>
+    <p>Chaque écran est la vraie application. Parcourez-les.</p>
+  </div>
+
+  <div class="tabs rv" id="tabs">
+    <button class="tab on" data-i="0">Pilotage<span class="fill"></span></button>
+    <button class="tab" data-i="1">Échéancier<span class="fill"></span></button>
+    <button class="tab" data-i="2">Registre<span class="fill"></span></button>
+    <button class="tab" data-i="3">Référentiel<span class="fill"></span></button>
+  </div>
+
+  <div class="tourbox rv">
+    <div class="tourstage">
+      <div class="tourframe">
+        <div class="bar"><span class="dot" style="background:#ef5f57"></span><span class="dot" style="background:#f5bd4f"></span><span class="dot" style="background:#5fcd6a"></span><span class="u" id="tourUrl">capitaine-incendie.app / pilotage</span></div>
+        <div class="slides" id="slides">
+          <img class="on" src="assets/cockpit.png" alt="Tableau de pilotage" decoding="async" loading="lazy">
+          <img src="assets/tableau.png" alt="Échéancier automatique" decoding="async" loading="lazy">
+          <img src="assets/registre.png" alt="Registre de sécurité" decoding="async" loading="lazy">
+          <img src="assets/referentiel.png" alt="Référentiel réglementaire" decoding="async" loading="lazy">
+        </div>
+      </div>
+    </div>
+    <div class="tourcopy" id="tourcopy"><!-- filled by JS --></div>
+  </div>
+</section>
+
+<div class="rule rv"></div>
+
+<!-- 3D band : vue 3D -->
+<section class="bleed rv">
+  <div class="inner"><div class="bframe"><div class="bshade"></div>
+    <div class="bcap"><div class="k">Vue 3D</div><h3>Vos installations, comme sur le terrain.</h3><p>Chaque bâtiment, chaque équipement, situé et suivi en volume.</p></div>
+    <img src="assets/cockpit3d.png" alt="Vue 3D des installations" decoding="async" loading="lazy"></div></div>
+</section>
+
+<!-- 3D band : planning -->
+<section class="bleed rv">
+  <div class="inner"><div class="bframe"><div class="bshade"></div>
+    <div class="bcap"><div class="k">Le planning</div><h3>Planifier, répartir, suivre — sur un seul écran.</h3><p>Qui fait quoi, où, et quand. Tout le plan de charge en un coup d'œil.</p></div>
+    <img src="assets/planning3d.png" alt="Planning des interventions" decoding="async" loading="lazy"></div></div>
+</section>
+
+<!-- 3D band : temps réel -->
+<section class="bleed rv">
+  <div class="inner"><div class="bframe"><div class="bshade"></div>
+    <div class="bcap"><div class="k">En temps réel</div><h3>Qui démarre, qui termine, qui facture.</h3><p>Les interventions avancent sous vos yeux, du départ au terrain à la facture.</p></div>
+    <img src="assets/suivi3d.png" alt="Suivi en temps réel" decoding="async" loading="lazy"></div></div>
+</section>
+
+<!-- bento -->
+<section id="tout" class="wrap band">
+  <div class="lead rv"><div class="kick">Et tout le reste</div><h2>Une application, pas dix outils.</h2><p>Tout le quotidien d'une entreprise de maintenance incendie, réuni au même endroit.</p></div>
+  <div class="bento">
+    <div class="bx s2 rv"><div class="ic"><svg viewBox="0 0 24 24" fill="none"><path d="M3 7l9-4 9 4-9 4-9-4zm0 0v10l9 4 9-4V7" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></div><b>Stock multi-emplacements</b><span>Pièces et consommables suivis par dépôt et par véhicule. Toute entrée en stock est justifiée.</span><div class="glyph">◧</div></div>
+    <div class="bx s2 rv"><div class="ic"><svg viewBox="0 0 24 24" fill="none"><path d="M6 3h9l4 4v14H6zM15 3v4h4" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></div><b>Achats &amp; bons de commande</b><span>De la demande fournisseur à la réception. Le bon part par courriel, côté bureau comme terrain.</span><div class="glyph">▤</div></div>
+    <div class="bx rv"><div class="ic"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8"/><path d="M12 7v5l3 2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></div><b>Parc d'extincteurs</b><span>Chaque appareil identifié et suivi dans le temps.</span></div>
+    <div class="bx rv"><div class="ic"><svg viewBox="0 0 24 24" fill="none"><path d="M4 20V8l8-5 8 5v12M9 20v-6h6v6" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></div><b>Plan interactif 2D / 3D</b><span>Les équipements placés sur le plan du site.</span></div>
+    <div class="bx s2 rv"><div class="ic"><svg viewBox="0 0 24 24" fill="none"><path d="M4 6h16M4 12h16M4 18h10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></div><b>Devis, factures &amp; SAV</b><span>Du devis à la facture, et le service après-vente qui suit — créés directement depuis un OT.</span><div class="glyph">€</div></div>
+    <div class="bx rv"><div class="ic"><svg viewBox="0 0 24 24" fill="none"><path d="M6 12l4 4 8-9" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M3 12a9 9 0 019-9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></div><b>Signatures &amp; exports PDF</b><span>Faire signer sur place, exporter proprement.</span></div>
+    <div class="bx rv"><div class="ic"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3v12m0 0l-4-4m4 4l4-4M5 21h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div><b>Mode hors-ligne</b><span>Cocher et signer même sans réseau.</span></div>
+    <div class="bx s2 rv"><div class="ic"><svg viewBox="0 0 24 24" fill="none"><path d="M12 2l3 6 6 .9-4.5 4.3 1 6.3L12 16.8 6.5 19.5l1-6.3L3 8.9 9 8z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg></div><b>Pensé pour le métier</b><span>Construit avec des professionnels de la sécurité incendie — l'échéancier calcule les vérifications périodiques par type d'équipement.</span><div class="glyph">★</div></div>
+  </div>
+</section>
+
+<!-- mise en route -->
+<section class="wrap" style="padding:96px 0 0">
+  <div class="lead rv"><div class="kick">La mise en route</div><h2>Votre parc repris, pas ressaisi.</h2><p>On démarre de ce que vous avez déjà. Pas de projet à rallonge.</p></div>
+  <div class="steps rv">
+    <div class="step"><span class="num">1</span><b>On importe votre parc</b><span>Vos équipements et vos sites arrivent par fichier (CSV), sans tout retaper.</span></div>
+    <div class="step"><span class="num">2</span><b>On cale les périodicités</b><span>Les vérifications réglementaires sont paramétrées par type d'équipement, validées par votre directeur technique.</span></div>
+    <div class="step"><span class="num">3</span><b>Vous démarrez</b><span>L'échéancier tourne, les interventions partent sur le terrain. Dès le premier jour.</span></div>
+  </div>
+</section>
+
+<div class="rule rv"></div>
+
+<!-- FAQ -->
+<section id="faq" class="wrap band" style="padding:96px 0 0">
+  <div class="lead rv"><div class="kick">Questions fréquentes</div><h2>Ce qu'on nous demande le plus.</h2></div>
+  <div class="faq rv">
+    <details><summary>Faut-il tout ressaisir pour démarrer ?<svg class="chev" viewBox="0 0 24 24" fill="none"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></summary><div class="ans">Non. On importe votre parc existant par fichier (CSV) — équipements, sites, clients. Vous repartez de ce que vous avez déjà, sans tout retaper.</div></details>
+    <details><summary>Ça fonctionne sur le terrain, sans réseau ?<svg class="chev" viewBox="0 0 24 24" fill="none"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></summary><div class="ans">Oui. Vos techniciens cochent et signent même hors-ligne ; les interventions se synchronisent au retour du réseau.</div></details>
+    <details><summary>Le registre de sécurité a-t-il une vraie valeur ?<svg class="chev" viewBox="0 0 24 24" fill="none"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></summary><div class="ans">C'est un registre numérique tenu comme le papier : il conserve l'historique de chaque intervention, on ajoute sans réécrire le passé, et il s'exporte en PDF pour la commission. Capitaine Incendie outille votre conformité — il ne la garantit pas et n'est pas un organisme agréé.</div></details>
+    <details><summary>Qui peut l'utiliser ?<svg class="chev" viewBox="0 0 24 24" fill="none"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></summary><div class="ans">Les entreprises de maintenance SSI, les installateurs et les gestionnaires de parc. Les accès sont ouverts par rôle : bureau, terrain, direction.</div></details>
+    <details><summary>Combien ça coûte ?<svg class="chev" viewBox="0 0 24 24" fill="none"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></summary><div class="ans">L'application est en lancement. La démo est gratuite et sans engagement ; le tarif vous est communiqué lors de l'échange, selon la taille de votre parc.</div></details>
+    <details><summary>Où sont mes données ?<svg class="chev" viewBox="0 0 24 24" fill="none"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></summary><div class="ans">Hébergées sur un serveur en France, avec un accès restreint par rôle. Une copie de sauvegarde est tenue à l'écart des données de production.</div></details>
+  </div>
+</section>
+
+<!-- CTA -->
+<section id="demo" class="wrap cta-band">
+  <div class="kick rv">La démo</div>
+  <h2 class="rv">Voyez-la tourner sur votre propre parc.</h2>
+  <p class="rv">Démo gratuite, sans engagement. Laissez vos coordonnées : nous préparons un message prêt à envoyer — rien n'est transmis sans votre clic.</p>
+  <form class="form rv" id="demoForm" novalidate>
+    <div class="row">
+      <div><label for="n">Nom</label><input id="n" name="n" type="text" placeholder="Votre nom" autocomplete="name"></div>
+      <div><label for="e">Email</label><input id="e" name="e" type="email" placeholder="vous@entreprise.fr" autocomplete="email"></div>
+    </div>
+    <div class="full"><label for="m">Votre parc en deux mots</label><textarea id="m" name="m" placeholder="Ex. 3 techniciens, 40 sites, extincteurs + RIA + désenfumage"></textarea></div>
+    <button type="submit" class="btn btn-primary">Préparer ma demande</button>
+    <div class="note">Nous ouvrons votre messagerie avec le message pré-rempli — vous gardez la main.</div>
+    <div class="out" id="out"></div>
+  </form>
+</section>
+
+<footer class="wrap">
+  <div class="foot">
+    <div class="brand" style="font-size:17px"><span class="logo"><svg viewBox="0 0 40 40" fill="none" aria-hidden="true"><defs><linearGradient id="cilg2" x1="4" y1="4" x2="36" y2="36" gradientUnits="userSpaceOnUse"><stop stop-color="#ecce83"/><stop offset="1" stop-color="#a97f2f"/></linearGradient></defs><rect x="2" y="2" width="36" height="36" rx="11" fill="url(#cilg2)"/><rect x="5.6" y="5.6" width="28.8" height="28.8" rx="8.5" fill="#17120a"/><path d="M20 8.1l1.15 2.33 2.57.37-1.86 1.81.44 2.56L20 14.35l-2.3 1.21.44-2.56-1.86-1.81 2.57-.37z" fill="#ecce83"/><path d="M20 16.4c-2.5 3.1-3.7 5-3.7 7.2A3.7 3.7 0 0020 31.2a3.7 3.7 0 003.7-3.6c0-2.2-1.2-4.1-3.7-7.2z" fill="#ecce83"/><path d="M20 21.2c-1.02 1.5-1.5 2.4-1.5 3.45A1.55 1.55 0 0020 26.3a1.55 1.55 0 001.5-1.65c0-1.05-.48-1.95-1.5-3.45z" fill="#17120a"/></svg></span>Capitaine Incendie</div>
+    <nav style="display:flex;gap:20px;flex-wrap:wrap;font-size:13px;color:var(--mut)">
+      <a href="index.html#tour">Le produit</a>
+      <a href="tarifs.html">Tarifs</a>
+      <a href="index.html#faq">Questions</a>
+      <a href="mentions-legales.html">Mentions légales</a>
+      <a href="confidentialite.html">Confidentialité</a>
+    </nav>
+    <div>Édité par TEAM CONCEPT</div>
+  </div>
+  <p class="disc">Capitaine Incendie n'est pas un organisme agréé : il outille votre conformité, il ne la garantit pas. Les décisions de maintenance et de vérification restent de la responsabilité de l'exploitant et du mainteneur.</p>
+</footer>
+
+<script>
+(function(){
+  'use strict';
+  var reduce = matchMedia('(prefers-reduced-motion:reduce)').matches;
+  var fine = matchMedia('(pointer:fine)').matches;
+  var root = document.documentElement;
+
+  // thème ivoire / nuit (option, mémorisé)
+  function getTheme(){ try{return localStorage.getItem('ci-theme');}catch(e){return null;} }
+  if(getTheme()==='nuit') root.setAttribute('data-theme','nuit');
+  var themeBtn=document.getElementById('themeBtn');
+  if(themeBtn){ themeBtn.addEventListener('click',function(){
+    var nuit = root.getAttribute('data-theme')!=='nuit';
+    root.setAttribute('data-theme', nuit?'nuit':'ivoire');
+    try{localStorage.setItem('ci-theme', nuit?'nuit':'ivoire');}catch(e){}
+  }); }
+
+  // barre de progression
+  var prog=document.getElementById('prog');
+  function onProg(){ var h=document.documentElement.scrollHeight-innerHeight; prog.style.width=(h>0?(scrollY/h*100):0)+'%'; }
+  addEventListener('scroll',onProg,{passive:true}); addEventListener('resize',onProg); onProg();
+
+  // reveal
+  if('IntersectionObserver' in window && !reduce){
+    var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}});},{threshold:.12,rootMargin:'0px 0px -7% 0px'});
+    document.querySelectorAll('.rv').forEach(function(el){io.observe(el);});
+  } else { document.querySelectorAll('.rv').forEach(function(el){el.classList.add('in');}); }
+
+  // hero : inclinaison au défilement + réactive au curseur, parallaxe des pastilles
+  var hero=document.getElementById('heroFrame');
+  var stage=document.querySelector('.stage');
+  var cf1=document.querySelector('.cf1'), cf2=document.querySelector('.cf2');
+  var sTilt=9, sLift=26, pX=0, pY=0;
+  function applyHero(){ if(hero) hero.style.transform='rotateX('+(sTilt+pX).toFixed(2)+'deg) rotateY('+pY.toFixed(2)+'deg) translateY('+sLift.toFixed(1)+'px)'; }
+  if(hero && !reduce){
+    var ticking=false;
+    function onScroll(){
+      if(ticking) return; ticking=true;
+      requestAnimationFrame(function(){
+        var r=hero.getBoundingClientRect(); var vh=innerHeight||800;
+        var p=Math.max(0,Math.min(1,(vh - r.top)/(vh*0.85)));
+        sTilt=(1-p)*9; sLift=(1-p)*26; applyHero();
+        if(cf1) cf1.style.transform='translateY('+((1-p)*18).toFixed(1)+'px)';
+        if(cf2) cf2.style.transform='translateY('+((1-p)*-14).toFixed(1)+'px)';
+        ticking=false;
+      });
+    }
+    addEventListener('scroll',onScroll,{passive:true}); onScroll();
+    if(fine && stage){
+      stage.addEventListener('pointermove',function(ev){
+        var r=stage.getBoundingClientRect();
+        pY=((ev.clientX-r.left)/r.width-0.5)*6; pX=-((ev.clientY-r.top)/r.height-0.5)*4; applyHero();
+      });
+      stage.addEventListener('pointerleave',function(){ pX=0;pY=0; applyHero(); });
+      // reflet qui suit le curseur
+      hero.addEventListener('pointermove',function(ev){
+        var r=hero.getBoundingClientRect();
+        hero.style.setProperty('--mx',((ev.clientX-r.left)/r.width*100)+'%');
+        hero.style.setProperty('--my',((ev.clientY-r.top)/r.height*100)+'%');
+      });
+    }
+  }
+
+  // boutons magnétiques
+  if(fine && !reduce){
+    document.querySelectorAll('.btn-primary').forEach(function(b){
+      b.addEventListener('pointermove',function(ev){ var r=b.getBoundingClientRect();
+        b.style.transform='translate('+(((ev.clientX-r.left)/r.width-0.5)*6).toFixed(1)+'px,'+(((ev.clientY-r.top)/r.height-0.5)*6).toFixed(1)+'px)'; });
+      b.addEventListener('pointerleave',function(){ b.style.transform=''; });
+    });
+  }
+
+  // Bandes 3D : rendu figé et net (plein détail des captures réelles de l'app).
+  // Pas de parallaxe ni de scale : un agrandissement par transform pendant le
+  // défilement rematrice la couche et ramollit l'image. La vie vient du balayage
+  // lumineux une fois au reveal + la cascade bento, qui n'altèrent pas la netteté.
+
+  // compteur animé 75 %
+  var big=document.querySelector('.cf1 .big');
+  if(big && !reduce && 'IntersectionObserver' in window){
+    var ran=false;
+    new IntersectionObserver(function(es,ob){es.forEach(function(e){
+      if(e.isIntersecting && !ran){ ran=true; var s=performance.now(), D=1100;
+        (function step(t){ var p=Math.min(1,(t-s)/D); big.textContent=Math.round((1-Math.pow(1-p,3))*75)+' %'; if(p<1) requestAnimationFrame(step); })(s);
+        ob.disconnect(); }
+    });},{threshold:.6}).observe(big);
+  }
+
+  // tour produit interactif
+  var TOURS=[
+    {url:'pilotage', k:'Le tableau de pilotage', h:'Tout, d’un seul regard.', p:'Conformité, défauts critiques, OT en retard, prochaines échéances. La vue qui ouvre la journée.', f:['Indicateurs en temps réel','Par site, par client, par équipe','Chaque carte ouvre l’action à mener']},
+    {url:'echeancier', k:'L’échéancier automatique', h:'Plus aucune échéance entre les mailles.', p:'Chaque obligation réglementaire remonte toute seule, au bon moment, sur le bon équipement.', f:['Vérifications périodiques par type','Alertes avant la date, pas après','Vue par site, client ou échéance']},
+    {url:'registre', k:'Le registre de sécurité', h:'Tenu comme le papier. En mieux.', p:'Un registre numérique qui conserve l’historique de chaque intervention. On ajoute, on ne réécrit pas le passé.', f:['Historique complet par équipement','Export PDF prêt pour la commission','Signatures des intervenants']},
+    {url:'referentiel', k:'Le référentiel réglementaire', h:'Les bonnes règles, validées par le D.T.', p:'Le référentiel des règles de maintenance, tenu à jour, et chaque règle validée avant d’alimenter les échéanciers.', f:['Règles par famille d’équipement','Périodicités paramétrables','Validation par le directeur technique']}
+  ];
+  var tabs=[].slice.call(document.querySelectorAll('.tab'));
+  var slides=[].slice.call(document.querySelectorAll('#slides img'));
+  var copy=document.getElementById('tourcopy');
+  var urlEl=document.getElementById('tourUrl');
+  var cur=0, timer=null, DUR=5200;
+  function render(i){
+    var t=TOURS[i];
+    tabs.forEach(function(b,bi){b.classList.toggle('on',bi===i);});
+    slides.forEach(function(im,ii){im.classList.toggle('on',ii===i);});
+    urlEl.textContent='capitaine-incendie.app / '+t.url;
+    copy.innerHTML='<div class="k">'+t.k+'</div><h3>'+t.h+'</h3><p>'+t.p+'</p><ul class="flist">'+
+      t.f.map(function(x){return '<li><svg viewBox="0 0 24 24" fill="none"><path d="M5 12l4 4L19 7" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>'+x+'</li>';}).join('')+'</ul>';
+    cur=i;
+  }
+  function next(){ render((cur+1)%TOURS.length); }
+  function play(){ if(reduce) return; stop(); timer=setInterval(next,DUR); }
+  function stop(){ if(timer){clearInterval(timer);timer=null;} }
+  tabs.forEach(function(b){ b.addEventListener('click',function(){ render(+b.dataset.i); play(); }); });
+  render(0);
+  var tourEl=document.getElementById('tour');
+  if('IntersectionObserver' in window){
+    new IntersectionObserver(function(es){ es.forEach(function(e){ e.isIntersecting?play():stop(); }); },{threshold:.25}).observe(tourEl);
+  } else { play(); }
+  tourEl.addEventListener('pointerenter',stop);
+  tourEl.addEventListener('pointerleave',play);
+  document.addEventListener('visibilitychange',function(){ document.hidden?stop():play(); });
+
+  // demo form : copyable message + mailto, never claims "sent"
+  var form=document.getElementById('demoForm'), out=document.getElementById('out');
+  form.addEventListener('submit',function(ev){
+    ev.preventDefault();
+    var n=(document.getElementById('n').value||'').trim();
+    var e=(document.getElementById('e').value||'').trim();
+    var m=(document.getElementById('m').value||'').trim();
+    if(!n || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)){ out.className='out show'; out.textContent='Renseignez au moins votre nom et un email valide, puis relancez.'; return; }
+    var body='Bonjour,\n\nJe souhaite une démo de Capitaine Incendie.\n\nNom : '+n+'\nEmail : '+e+(m?('\nParc : '+m):'')+'\n\nMerci.';
+    out.className='out show';
+    out.innerHTML='Message prêt (rien n’a été envoyé) :\n\n'+body.replace(/</g,'&lt;')+
+      '\n\n<button type="button" class="btn btn-ghost copybtn" id="cp">Copier le message</button> '+
+      '<a class="btn btn-primary copybtn" href="mailto:?subject='+encodeURIComponent('Démo Capitaine Incendie')+'&body='+encodeURIComponent(body)+'">Ouvrir ma messagerie</a>';
+    document.getElementById('cp').addEventListener('click',function(){ var c=this; navigator.clipboard && navigator.clipboard.writeText(body).then(function(){c.textContent='Copié ✓';},function(){c.textContent='Copie impossible';}); });
+  });
+})();
+</script>
+</body>
+</html>
